@@ -12,7 +12,7 @@ publish = false
 [dependencies]
 # qpdf 12.4 built from source with its native crypto (no OpenSSL/GnuTLS), zlib and libjpeg
 # (ADR 0015). Exact pin: the C++ sources come with the crate.
-qpdf = { version = "=0.3.7", features = ["vendored"] }
+qpdf = { version = "=0.3.8", features = ["vendored"] }
 thiserror.workspace = true
 zeroize = "1.9.1"
 
@@ -20,7 +20,7 @@ zeroize = "1.9.1"
 blake3.workspace = true
 # Tests write legacy RC4 files to check a password can be removed from them; the app itself
 # only ever writes AES-256 (no `legacy` in [dependencies]).
-qpdf = { version = "=0.3.7", features = ["vendored", "legacy"] }
+qpdf = { version = "=0.3.8", features = ["vendored", "legacy"] }
 tempfile.workspace = true
 
 [lints]

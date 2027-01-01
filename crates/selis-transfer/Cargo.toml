@@ -33,7 +33,8 @@ workspace = true
 [dev-dependencies]
 # Dev peer logs (`RUST_LOG`).
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["env-filter", "fmt", "ansi"] }
-serde_json.workspace = true
+# As in the app (Tauri turns it on): the RawValue regression test needs it (RUSTSEC-2026-0650).
+serde_json = { workspace = true, features = ["raw_value"] }
 anyhow = "1"
 tempfile.workspace = true
 postcard = { version = "1", default-features = false, features = ["use-std"] }

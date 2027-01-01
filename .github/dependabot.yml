@@ -41,8 +41,12 @@ updates:
       - dependency-name: "libc"
         versions: [">= 0.2.190, < 0.3"]
       # Dependabot's lock for serde_json 1.0.154 + uuid 1.28.0 (PR #59) moved bindgen to syn 2
-      # while prettyplease 0.3 needs syn 3: bindgen (qpdf-sys) no longer compiled. Taken by hand
-      # with `cargo update` after v1.0.
+      # while prettyplease 0.3 needs syn 3: bindgen (qpdf-sys) no longer compiled. uuid is taken
+      # by hand with `cargo update` after v1.0.
+      # The serde_json ignore also hides its security updates: when `cargo deny` reports
+      # serde_json, update it by hand with `cargo update -p serde_json` (in the fuzz locks too),
+      # then check in the Cargo.lock diff that bindgen still has "syn 3.x" and that no unrelated
+      # dependency edge moved; put back by hand what did and confirm with `cargo metadata --locked`.
       - dependency-name: "serde_json"
         versions: [">= 1.0.152, < 2"]
       - dependency-name: "uuid"

@@ -1262,6 +1262,49 @@ mod tests {
         Ok(())
     }
 
+    /// JSON that hides `layers` × 120 nested arrays inside serde_json's private `RawValue` key:
+    /// each layer is a string that is parsed again, so the depth limit of 128 starts over
+    /// (RUSTSEC-2026-0650).
+    fn nested_raw_value(layers: usize) -> String {
+        let mut nested = "1".to_string();
+        for _ in 0..layers {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        nested
+    }
+
+    /// serde_json < 1.0.157 overflowed the stack here and took the app down. `raw_value` is a
+    /// dev-dependency feature, as in the app, where Tauri turns it on.
+    #[test]
+    fn refuses_nested_raw_values_in_settings_without_overflowing() {
+        let json = format!(
+            r#"{{"format":"selispack","version":1,"createdAt":1,"documents":[],"settings":{{"x":{}}}}}"#,
+            nested_raw_value(400)
+        );
+        assert!((json.len() as u64) < MAX_MANIFEST_BYTES);
+        let (parsed, json_error) = std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || {
+                let parsed = PackManifest::parse(json.as_bytes());
+                let direct = serde_json::from_slice::<PackManifest>(json.as_bytes());
+                (parsed, direct.err().map(|e| e.to_string()))
+            })
+            .expect("spawn")
+            .join()
+            .expect("no panic");
+        assert!(matches!(parsed, Err(Error::Pack(PackError::Damaged))));
+        // Refused because of the nesting, not by the size limit on settings in `validate`.
+        assert!(
+            json_error
+                .as_deref()
+                .is_some_and(|m| m.contains("RawValue")),
+            "{json_error:?}"
+        );
+    }
+
     #[test]
     fn parsers_never_panic_on_garbage() {
         let mut x: u64 = 0x5e115;

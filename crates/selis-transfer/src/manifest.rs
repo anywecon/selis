@@ -332,6 +332,42 @@ mod tests {
         assert_eq!(m.total_bytes(), 164);
     }
 
+    /// JSON that hides `layers` × 120 nested arrays inside serde_json's private `RawValue` key:
+    /// each layer is a string that is parsed again, so the depth limit of 128 starts over
+    /// (RUSTSEC-2026-0650).
+    fn nested_raw_value(layers: usize) -> String {
+        let mut nested = "1".to_string();
+        for _ in 0..layers {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        nested
+    }
+
+    /// serde_json < 1.0.157 overflowed the stack here and took the app down. `raw_value` is a
+    /// dev-dependency feature, as in the app, where Tauri turns it on.
+    #[test]
+    fn refuses_nested_raw_values_in_settings_without_overflowing() {
+        let json = format!(
+            r#"{{"version":2,"items":[],"library":{{"settings":{{"x":{}}}}}}}"#,
+            nested_raw_value(400)
+        );
+        assert!(json.len() < MAX_MANIFEST_BYTES);
+        let parsed = std::thread::Builder::new()
+            .stack_size(2 * 1024 * 1024)
+            .spawn(move || Manifest::parse(json.as_bytes()))
+            .expect("spawn")
+            .join()
+            .expect("no panic");
+        // Refused because of the nesting, not by a check on the parsed manifest.
+        assert!(
+            matches!(&parsed, Err(ManifestError::Invalid(m)) if m.contains("RawValue")),
+            "{parsed:?}"
+        );
+    }
+
     #[test]
     fn refuses_unsafe_or_odd_input() {
         for name in [

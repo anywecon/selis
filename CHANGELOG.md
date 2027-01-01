@@ -14,6 +14,15 @@ short summaries of these sections.
   cloud": a transfer between two devices can pass through an encrypted relay. The store and
   website texts say the same ("Your library stays on your phone").
 
+### Security
+
+- A crafted .selispack file, or a crafted document list from the sending device in a transfer,
+  could crash the app through its settings part (serde_json 1.0.158, RUSTSEC-2026-0650). Such
+  input is now refused.
+- Updated other libraries with published advisories: cookie 0.18.4, curve25519-dalek 5.1.1,
+  url 2.5.9, zbus 5.19.3 and zvariant 5.15.3; and, for development only, vite 8.3.7,
+  cross-spawn 7.1.2 and parse5 8.1.1.
+
 ## [1.0.0-rc.6] - 2026-11-08
 
 Sixth release candidate: redaction fixes, and transfers and packs ask before they change

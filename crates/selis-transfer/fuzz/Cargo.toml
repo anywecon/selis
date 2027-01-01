@@ -13,6 +13,9 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 selis-transfer = { path = ".." }
+# As in the app, where Tauri turns `raw_value` on: untrusted JSON can then reach serde_json's
+# RawValue path (RUSTSEC-2026-0650). Not used directly.
+serde_json = { version = "1", features = ["raw_value"] }
 
 [[bin]]
 name = "ticket"

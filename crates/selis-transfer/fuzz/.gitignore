@@ -1,0 +1,8 @@
+# cargo-fuzz writes what it finds into corpus/; only the seeds are committed.
+# nested-raw-value*.json: RUSTSEC-2026-0650 (2 and 280 nested RawValue strings in the settings). The
+# large one overflows an 8 MiB stack with serde_json 1.0.151. Keep seeds below 1 MiB: libFuzzer
+# cuts longer files when -max_len is not given.
+corpus/*/*
+!corpus/manifest/nested-raw-value.json
+!corpus/manifest/nested-raw-value-small.json
+artifacts/

@@ -1,0 +1,1 @@
+Security: a damaged or malicious .selispack file or transfer can no longer crash the app. Libraries used by the app were updated with security fixes.

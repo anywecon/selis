@@ -8,6 +8,11 @@ short summaries of these sections.
 
 ## [Unreleased]
 
+## [1.0.0-rc.7] - 2027-01-01
+
+Seventh release candidate, a security release: a crafted .selispack file or transfer could crash
+the app. Everyone should update.
+
 ### Changed
 
 - The line under the Transfer screen reads "No account, no cloud storage" instead of "no

@@ -361,9 +361,9 @@ mod tests {
             .expect("spawn")
             .join()
             .expect("no panic");
-        // Refused by the JSON parser (it gives a position), not by a check on the parsed manifest.
+        // Refused because of the nesting, not by a check on the parsed manifest.
         assert!(
-            matches!(&parsed, Err(ManifestError::Invalid(m)) if m.contains(" at line ")),
+            matches!(&parsed, Err(ManifestError::Invalid(m)) if m.contains("RawValue")),
             "{parsed:?}"
         );
     }

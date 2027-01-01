@@ -1285,13 +1285,24 @@ mod tests {
             nested_raw_value(400)
         );
         assert!((json.len() as u64) < MAX_MANIFEST_BYTES);
-        let parsed = std::thread::Builder::new()
+        let (parsed, json_error) = std::thread::Builder::new()
             .stack_size(2 * 1024 * 1024)
-            .spawn(move || PackManifest::parse(json.as_bytes()))
+            .spawn(move || {
+                let parsed = PackManifest::parse(json.as_bytes());
+                let direct = serde_json::from_slice::<PackManifest>(json.as_bytes());
+                (parsed, direct.err().map(|e| e.to_string()))
+            })
             .expect("spawn")
             .join()
             .expect("no panic");
         assert!(matches!(parsed, Err(Error::Pack(PackError::Damaged))));
+        // Refused because of the nesting, not by the size limit on settings in `validate`.
+        assert!(
+            json_error
+                .as_deref()
+                .is_some_and(|m| m.contains("RawValue")),
+            "{json_error:?}"
+        );
     }
 
     #[test]

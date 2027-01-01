@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Selis",
-  "version": "1.0.0-rc.6",
+  "version": "1.0.0-rc.7",
   "identifier": "com.anywecon.selis",
   "build": {
     "beforeDevCommand": "npm run dev:web",
@@ -88,10 +88,10 @@
       "icons/icon.ico"
     ],
     "android": {
-      "versionCode": 10000060
+      "versionCode": 10000070
     },
     "iOS": {
-      "bundleVersion": "1000006"
+      "bundleVersion": "1000007"
     }
   },
   "plugins": {}
